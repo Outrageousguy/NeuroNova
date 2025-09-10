@@ -8,6 +8,7 @@ interface ProtectedRouteProps {
 
 export function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) {
   const { user, isLoading } = useAuth();
+  const [location, setLocation] = useLocation();
 
   if (isLoading) {
     return (
@@ -16,8 +17,6 @@ export function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) 
       </div>
     );
   }
-
-  const [location, setLocation] = useLocation();
 
   if (!user) {
     setLocation("/login");
