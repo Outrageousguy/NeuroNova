@@ -100,6 +100,17 @@ export default function StudentDashboard() {
     createJournalMutation.mutate(journalEntry);
   };
 
+  const handleJoinSession = (sessionId: string) => {
+    toast({ title: "Session Starting", description: "Connecting you to your counseling session..." });
+    // In a real app, this would redirect to a video call or session room
+    // window.open(`/sessions/${sessionId}`, '_blank');
+  };
+
+  const handleRescheduleSession = (sessionId: string) => {
+    toast({ title: "Rescheduling", description: "Please contact your counselor to reschedule this session." });
+    // In a real app, this would open a reschedule dialog or form
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
@@ -233,7 +244,7 @@ export default function StudentDashboard() {
                             </Button>
                           </div>
                         </div>
-                      ))
+                      ))}
                     </div>
                   ) : (
                     <div className="text-center py-6">
@@ -273,14 +284,33 @@ export default function StudentDashboard() {
                       <div key={session.id} className="border border-border rounded-lg p-3">
                         <div className="flex items-center space-x-3">
                           <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
-                            <span className="text-primary-foreground font-medium">Dr</span>
+                            <span className="text-primary-foreground font-medium">
+                              {session.counselorName?.[0] || "C"}
+                            </span>
                           </div>
                           <div className="flex-1">
-                            <p className="font-medium text-foreground">Dr. Counselor</p>
+                            <p className="font-medium text-foreground">{session.counselorName || "Counselor"}</p>
                             <p className="text-sm text-muted-foreground">
                               {new Date(session.scheduledAt).toLocaleDateString()}
                             </p>
                             <p className="text-xs text-accent">{session.type} Session</p>
+                          </div>
+                          <div className="flex space-x-2">
+                            <Button 
+                              size="sm" 
+                              variant="outline" 
+                              onClick={() => handleRescheduleSession(session.id)}
+                              data-testid={`reschedule-session-${session.id}`}
+                            >
+                              Reschedule
+                            </Button>
+                            <Button 
+                              size="sm" 
+                              onClick={() => handleJoinSession(session.id)}
+                              data-testid={`join-session-${session.id}`}
+                            >
+                              Join
+                            </Button>
                           </div>
                         </div>
                       </div>
