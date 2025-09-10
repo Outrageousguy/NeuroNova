@@ -1,0 +1,129 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(210, 20%, 98%);
+  --foreground: hsl(215, 25%, 15%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(215, 25%, 15%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(215, 25%, 15%);
+  --primary: hsl(220, 35%, 65%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(260, 30%, 75%);
+  --secondary-foreground: hsl(215, 25%, 15%);
+  --muted: hsl(215, 15%, 85%);
+  --muted-foreground: hsl(215, 20%, 45%);
+  --accent: hsl(140, 25%, 70%);
+  --accent-foreground: hsl(215, 25%, 15%);
+  --destructive: hsl(0, 65%, 65%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --border: hsl(215, 15%, 90%);
+  --input: hsl(215, 15%, 92%);
+  --ring: hsl(220, 35%, 65%);
+  --chart-1: hsl(220, 35%, 65%);
+  --chart-2: hsl(159, 100%, 36%);
+  --chart-3: hsl(42, 92%, 56%);
+  --chart-4: hsl(147, 78%, 42%);
+  --chart-5: hsl(341, 75%, 51%);
+  --sidebar: hsl(0, 0%, 100%);
+  --sidebar-foreground: hsl(215, 25%, 15%);
+  --sidebar-primary: hsl(220, 35%, 65%);
+  --sidebar-primary-foreground: hsl(0, 0%, 100%);
+  --sidebar-accent: hsl(140, 25%, 70%);
+  --sidebar-accent-foreground: hsl(215, 25%, 15%);
+  --sidebar-border: hsl(215, 15%, 90%);
+  --sidebar-ring: hsl(220, 35%, 65%);
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: Menlo, monospace;
+  --radius: 12px;
+}
+
+[data-theme="dark"] {
+  --background: hsl(220, 25%, 8%);
+  --foreground: hsl(210, 15%, 92%);
+  --card: hsl(220, 20%, 12%);
+  --card-foreground: hsl(210, 15%, 92%);
+  --popover: hsl(220, 20%, 12%);
+  --popover-foreground: hsl(210, 15%, 92%);
+  --primary: hsl(220, 40%, 70%);
+  --primary-foreground: hsl(220, 25%, 8%);
+  --secondary: hsl(260, 35%, 65%);
+  --secondary-foreground: hsl(210, 15%, 92%);
+  --muted: hsl(220, 15%, 20%);
+  --muted-foreground: hsl(215, 20%, 65%);
+  --accent: hsl(140, 30%, 60%);
+  --accent-foreground: hsl(220, 25%, 8%);
+  --destructive: hsl(0, 60%, 60%);
+  --destructive-foreground: hsl(210, 15%, 92%);
+  --border: hsl(220, 15%, 18%);
+  --input: hsl(220, 15%, 16%);
+  --ring: hsl(220, 40%, 70%);
+  --sidebar: hsl(220, 20%, 12%);
+  --sidebar-foreground: hsl(210, 15%, 92%);
+  --sidebar-primary: hsl(220, 40%, 70%);
+  --sidebar-primary-foreground: hsl(220, 25%, 8%);
+  --sidebar-accent: hsl(140, 30%, 60%);
+  --sidebar-accent-foreground: hsl(220, 25%, 8%);
+  --sidebar-border: hsl(220, 15%, 18%);
+  --sidebar-ring: hsl(220, 40%, 70%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+@layer utilities {
+  .card-shadow {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  }
+
+  .mood-emoji {
+    font-size: 2rem;
+    transition: transform 0.2s ease-in-out;
+    cursor: pointer;
+  }
+
+  .mood-emoji:hover {
+    transform: scale(1.1);
+  }
+
+  .mood-emoji.selected {
+    transform: scale(1.2);
+    filter: drop-shadow(0 0 8px rgba(139, 92, 246, 0.5));
+  }
+
+  .gradient-bg {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  [data-theme="dark"] .glass-card {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .sos-pulse {
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+}
