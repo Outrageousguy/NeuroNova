@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Navigation } from "@/components/Navigation";
 import { MoodTracker } from "@/components/MoodTracker";
@@ -9,9 +10,21 @@ import { Button } from "@/components/ui/button";
 import { Calendar, Lightbulb, BookOpen, Heart, Star, Flame, Bot, Edit } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function StudentDashboard() {
   const { user } = useAuth();
+  const [isJournalOpen, setIsJournalOpen] = useState(false);
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const [journalEntry, setJournalEntry] = useState("");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const { data: gamificationData } = useQuery({
     queryKey: ["/api/gamification"],
@@ -51,6 +64,41 @@ export default function StudentDashboard() {
       return response.json();
     },
   });
+
+  const { data: counselors } = useQuery({
+    queryKey: ["/api/counselors"],
+    queryFn: async () => {
+      const response = await fetch("/api/counselors", {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      });
+      if (!response.ok) throw new Error("Failed to fetch counselors");
+      return response.json();
+    },
+  });
+
+  const createJournalMutation = useMutation({
+    mutationFn: (content: string) => 
+      apiRequest('POST', '/api/journal', { content }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/journal'] });
+      setIsJournalOpen(false);
+      setJournalEntry("");
+      toast({ title: "Journal entry saved!", description: "Your thoughts have been recorded." });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message || "Failed to save journal entry", variant: "destructive" });
+    }
+  });
+
+  const handleQuickJournal = () => {
+    if (!journalEntry.trim()) {
+      toast({ title: "Please write something first", variant: "destructive" });
+      return;
+    }
+    createJournalMutation.mutate(journalEntry);
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -99,27 +147,103 @@ export default function StudentDashboard() {
               </div>
             </Button>
 
-            <Button 
-              className="bg-secondary hover:bg-secondary/90 text-secondary-foreground p-4 rounded-xl h-24 transition-all transform hover:scale-105"
-              data-testid="quick-journal-button"
-            >
-              <div className="text-center">
-                <Edit className="mx-auto mb-2" size={24} />
-                <p className="font-semibold">Quick Journal</p>
-                <p className="text-xs opacity-90">Express your thoughts</p>
-              </div>
-            </Button>
+            <Dialog open={isJournalOpen} onOpenChange={setIsJournalOpen}>
+              <DialogTrigger asChild>
+                <Button 
+                  className="bg-secondary hover:bg-secondary/90 text-secondary-foreground p-4 rounded-xl h-24 transition-all transform hover:scale-105"
+                  data-testid="quick-journal-button"
+                >
+                  <div className="text-center">
+                    <Edit className="mx-auto mb-2" size={24} />
+                    <p className="font-semibold">Quick Journal</p>
+                    <p className="text-xs opacity-90">Express your thoughts</p>
+                  </div>
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>Quick Journal Entry</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="journal-content">What's on your mind?</Label>
+                    <Textarea
+                      id="journal-content"
+                      placeholder="Write about your thoughts, feelings, or experiences..."
+                      value={journalEntry}
+                      onChange={(e) => setJournalEntry(e.target.value)}
+                      className="min-h-[120px]"
+                      data-testid="journal-textarea"
+                    />
+                  </div>
+                  <div className="flex justify-end space-x-2">
+                    <Button type="button" variant="outline" onClick={() => setIsJournalOpen(false)} data-testid="cancel-journal-button">
+                      Cancel
+                    </Button>
+                    <Button onClick={handleQuickJournal} disabled={createJournalMutation.isPending} data-testid="save-journal-button">
+                      {createJournalMutation.isPending ? "Saving..." : "Save Entry"}
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
 
-            <Button 
-              className="bg-primary hover:bg-primary/90 text-primary-foreground p-4 rounded-xl h-24 transition-all transform hover:scale-105"
-              data-testid="book-session-button"
-            >
-              <div className="text-center">
-                <Calendar className="mx-auto mb-2" size={24} />
-                <p className="font-semibold">Book Session</p>
-                <p className="text-xs opacity-90">Talk to counselor</p>
-              </div>
-            </Button>
+            <Dialog open={isBookingOpen} onOpenChange={setIsBookingOpen}>
+              <DialogTrigger asChild>
+                <Button 
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground p-4 rounded-xl h-24 transition-all transform hover:scale-105"
+                  data-testid="book-session-button"
+                >
+                  <div className="text-center">
+                    <Calendar className="mx-auto mb-2" size={24} />
+                    <p className="font-semibold">Book Session</p>
+                    <p className="text-xs opacity-90">Talk to counselor</p>
+                  </div>
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[500px]">
+                <DialogHeader>
+                  <DialogTitle>Book a Counseling Session</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div className="text-sm text-muted-foreground mb-4">
+                    Select a counselor to book your session with:
+                  </div>
+                  {counselors?.length > 0 ? (
+                    <div className="space-y-3">
+                      {counselors.map((counselor: any) => (
+                        <div key={counselor.id} className="border border-border rounded-lg p-4 hover:bg-muted/30 cursor-pointer transition-colors">
+                          <div className="flex items-center space-x-4">
+                            <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
+                              <span className="text-primary-foreground font-medium">
+                                {counselor.firstName?.[0]}{counselor.lastName?.[0]}
+                              </span>
+                            </div>
+                            <div className="flex-1">
+                              <p className="font-medium text-foreground">
+                                {counselor.firstName} {counselor.lastName}
+                              </p>
+                              <p className="text-sm text-muted-foreground">
+                                {counselor.specializations?.join(", ") || "General Counseling"}
+                              </p>
+                              <p className="text-xs text-accent mt-1">Available for booking</p>
+                            </div>
+                            <Button size="sm" data-testid={`book-${counselor.id}`}>
+                              Book Session
+                            </Button>
+                          </div>
+                        </div>
+                      ))
+                    </div>
+                  ) : (
+                    <div className="text-center py-6">
+                      <Calendar className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+                      <p className="text-muted-foreground">No counselors available at the moment.</p>
+                    </div>
+                  )}
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
 
@@ -166,9 +290,13 @@ export default function StudentDashboard() {
                   <div className="text-center py-6">
                     <Calendar className="mx-auto h-8 w-8 text-muted-foreground mb-2" />
                     <p className="text-muted-foreground mb-3">Ready to book your next session?</p>
-                    <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
-                      Book Session
-                    </Button>
+                    <Dialog open={isBookingOpen} onOpenChange={setIsBookingOpen}>
+                      <DialogTrigger asChild>
+                        <Button className="bg-primary hover:bg-primary/90 text-primary-foreground" data-testid="book-session-sidebar">
+                          Book Session
+                        </Button>
+                      </DialogTrigger>
+                    </Dialog>
                   </div>
                 )}
               </CardContent>

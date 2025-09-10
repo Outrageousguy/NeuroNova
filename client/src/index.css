@@ -118,12 +118,12 @@
     border: 1px solid rgba(255, 255, 255, 0.1);
   }
 
-  .sos-pulse {
-    animation: pulse 2s infinite;
+  .sos-pulse:hover {
+    animation: pulse 1.5s ease-in-out 3;
   }
 
   @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
   }
 }
