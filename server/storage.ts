@@ -27,7 +27,7 @@ export interface IStorage {
   // Counselor management
   getCounselor(id: string): Promise<Counselor | undefined>;
   getCounselorByUserId(userId: string): Promise<Counselor | undefined>;
-  getAvailableCounselors(): Promise<Counselor[]>;
+  getAvailableCounselors(): Promise<any[]>;
   createCounselor(counselor: InsertCounselor): Promise<Counselor>;
   
   // Administrator management
@@ -117,8 +117,22 @@ export class DatabaseStorage implements IStorage {
     return counselor || undefined;
   }
 
-  async getAvailableCounselors(): Promise<Counselor[]> {
-    return await db.select().from(counselors).where(eq(counselors.isAvailable, true));
+  async getAvailableCounselors(): Promise<any[]> {
+    return await db.select({
+      id: counselors.id,
+      userId: counselors.userId,
+      licenseNumber: counselors.licenseNumber,
+      specializations: counselors.specializations,
+      availability: counselors.availability,
+      isAvailable: counselors.isAvailable,
+      bio: counselors.bio,
+      firstName: users.firstName,
+      lastName: users.lastName,
+      email: users.email
+    })
+    .from(counselors)
+    .innerJoin(users, eq(counselors.userId, users.id))
+    .where(eq(counselors.isAvailable, true));
   }
 
   async createCounselor(insertCounselor: InsertCounselor): Promise<Counselor> {
