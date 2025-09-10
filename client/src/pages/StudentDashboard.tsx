@@ -17,9 +17,11 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { useLocation } from "wouter";
 
 export default function StudentDashboard() {
   const { user } = useAuth();
+  const [, setLocation] = useLocation();
   const [isJournalOpen, setIsJournalOpen] = useState(false);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [journalEntry, setJournalEntry] = useState("");
@@ -109,6 +111,15 @@ export default function StudentDashboard() {
   const handleRescheduleSession = (sessionId: string) => {
     toast({ title: "Rescheduling", description: "Please contact your counselor to reschedule this session." });
     // In a real app, this would open a reschedule dialog or form
+  };
+
+  const handleBookWithCounselor = (counselorId: string, counselorName: string) => {
+    // Navigate to sessions page with counselor pre-selected
+    setLocation(`/sessions?counselor=${counselorId}`);
+    toast({ 
+      title: "Redirecting to Booking", 
+      description: `Taking you to book a session with ${counselorName}` 
+    });
   };
 
   return (
@@ -239,7 +250,11 @@ export default function StudentDashboard() {
                               </p>
                               <p className="text-xs text-accent mt-1">Available for booking</p>
                             </div>
-                            <Button size="sm" data-testid={`book-${counselor.id}`}>
+                            <Button 
+                              size="sm" 
+                              onClick={() => handleBookWithCounselor(counselor.id, `${counselor.firstName} ${counselor.lastName}`)}
+                              data-testid={`book-${counselor.id}`}
+                            >
                               Book Session
                             </Button>
                           </div>

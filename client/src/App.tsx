@@ -13,6 +13,8 @@ import CounselorDashboard from "@/pages/CounselorDashboard";
 import AdminDashboard from "@/pages/AdminDashboard";
 import Journal from "@/pages/Journal";
 import Sessions from "@/pages/Sessions";
+import Community from "@/pages/Community";
+import Resources from "@/pages/Resources";
 
 function Router() {
   return (
@@ -50,12 +52,12 @@ function Router() {
       </Route>
       <Route path="/community">
         <ProtectedRoute requiredRole={["student"]}>
-          <StudentDashboard />
+          <Community />
         </ProtectedRoute>
       </Route>
       <Route path="/resources">
         <ProtectedRoute>
-          <StudentDashboard />
+          <Resources />
         </ProtectedRoute>
       </Route>
       <Route path="/alerts">

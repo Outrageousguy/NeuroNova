@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Navigation } from "@/components/Navigation";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -36,6 +37,7 @@ export default function Sessions() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [location] = useLocation();
   const [activeTab, setActiveTab] = useState("upcoming");
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   
@@ -61,6 +63,32 @@ export default function Sessions() {
       return response.json();
     },
   });
+
+  // Create a mapping from counselorId to counselor data
+  const counselorMap = useMemo(() => {
+    if (!counselors) return {};
+    return counselors.reduce((map: any, counselor: any) => {
+      map[counselor.id] = counselor;
+      return map;
+    }, {});
+  }, [counselors]);
+
+  // Handle pre-selected counselor from URL query params
+  useEffect(() => {
+    const params = new URLSearchParams(location.split('?')[1] || '');
+    const counselorId = params.get('counselor');
+    if (counselorId && counselors) {
+      const selectedCounselor = counselors.find((c: any) => c.id === counselorId);
+      if (selectedCounselor) {
+        setBookingData(prev => ({ ...prev, counselorId }));
+        setIsBookingOpen(true);
+        toast({
+          title: "Counselor Pre-selected",
+          description: `Ready to book with ${selectedCounselor.firstName} ${selectedCounselor.lastName}`
+        });
+      }
+    }
+  }, [location, counselors, toast]);
 
   const bookSessionMutation = useMutation({
     mutationFn: async (sessionData: any) => {
@@ -295,7 +323,7 @@ export default function Sessions() {
                             <SelectContent>
                               {counselors?.map((counselor: any) => (
                                 <SelectItem key={counselor.id} value={counselor.id}>
-                                  Dr. Counselor ({counselor.specializations?.join(", ") || "General"})
+                                  {counselor.firstName} {counselor.lastName} ({counselor.specializations?.join(", ") || "General"})
                                 </SelectItem>
                               ))}
                             </SelectContent>
@@ -416,10 +444,20 @@ export default function Sessions() {
                                 <div className="flex items-center space-x-4">
                                   <Avatar className="w-12 h-12">
                                     <AvatarImage src="" />
-                                    <AvatarFallback>Dr</AvatarFallback>
+                                    <AvatarFallback>
+                                      {counselorMap[session.counselorId] 
+                                        ? counselorMap[session.counselorId].firstName?.[0]
+                                        : "C"
+                                      }
+                                    </AvatarFallback>
                                   </Avatar>
                                   <div>
-                                    <h3 className="font-semibold text-foreground">Dr. Counselor</h3>
+                                    <h3 className="font-semibold text-foreground">
+                                      {counselorMap[session.counselorId] 
+                                        ? `${counselorMap[session.counselorId].firstName} ${counselorMap[session.counselorId].lastName}`
+                                        : "Counselor"
+                                      }
+                                    </h3>
                                     <div className="flex items-center space-x-2 text-sm text-muted-foreground">
                                       <Calendar className="h-4 w-4" />
                                       <span>{formatDateTime(session.scheduledAt).date}</span>
@@ -471,10 +509,20 @@ export default function Sessions() {
                                 <div className="flex items-center space-x-4">
                                   <Avatar className="w-12 h-12">
                                     <AvatarImage src="" />
-                                    <AvatarFallback>Dr</AvatarFallback>
+                                    <AvatarFallback>
+                                      {counselorMap[session.counselorId] 
+                                        ? counselorMap[session.counselorId].firstName?.[0]
+                                        : "C"
+                                      }
+                                    </AvatarFallback>
                                   </Avatar>
                                   <div>
-                                    <h3 className="font-semibold text-foreground">Dr. Counselor</h3>
+                                    <h3 className="font-semibold text-foreground">
+                                      {counselorMap[session.counselorId] 
+                                        ? `${counselorMap[session.counselorId].firstName} ${counselorMap[session.counselorId].lastName}`
+                                        : "Counselor"
+                                      }
+                                    </h3>
                                     <div className="flex items-center space-x-2 text-sm text-muted-foreground">
                                       <Calendar className="h-4 w-4" />
                                       <span>{formatDateTime(session.scheduledAt).date}</span>
@@ -537,10 +585,12 @@ export default function Sessions() {
                           <div key={counselor.id} className="flex items-center space-x-3 p-2 hover:bg-muted/30 rounded-lg transition-colors">
                             <Avatar className="w-10 h-10">
                               <AvatarImage src="" />
-                              <AvatarFallback>Dr</AvatarFallback>
+                              <AvatarFallback>
+                                {counselor.firstName?.[0]}{counselor.lastName?.[0]}
+                              </AvatarFallback>
                             </Avatar>
                             <div className="flex-1">
-                              <p className="font-medium text-foreground text-sm">Dr. Counselor</p>
+                              <p className="font-medium text-foreground text-sm">{counselor.firstName} {counselor.lastName}</p>
                               <p className="text-xs text-muted-foreground">
                                 {counselor.specializations?.join(", ") || "General Counseling"}
                               </p>
